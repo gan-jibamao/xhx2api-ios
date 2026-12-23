@@ -603,7 +603,7 @@ struct BillRow: Codable, Sendable {
         raw = value
         let obj = value.objectValue ?? [:]
         title = obj["title"]?.stringValue ?? obj["remark"]?.stringValue ?? obj["name"]?.stringValue
-        amount = obj["amount"]?.intValue ?? obj["points"]?.intValue
+        amount = (obj["amount"]?.intValue ?? obj["points"]?.intValue).map { Int64($0) }
         // snake_case 已被解码器转成 camelCase，这里两种都认
         time = obj["time"]?.stringValue ?? obj["createdAt"]?.stringValue ?? obj["created_at"]?.stringValue
         type = obj["type"]?.stringValue ?? obj["bizType"]?.stringValue ?? obj["biz_type"]?.stringValue
