@@ -1,0 +1,30 @@
+{
+  "metrics": {
+    "since": "2026-12-18T09:00:00+08:00",
+    "total": 10, "success": 9, "failure": 1, "in_flight": 0,
+    "by_status": {"200": 9, "429": 1},
+    "by_protocol": {"chat": 10},
+    "by_model": {
+      "raccoon-090dd3": {
+        "requests": 10, "failures": 1, "prompt_tokens": 100, "completion_tokens": 50,
+        "total_tokens": 150, "sum_ms": 9000,
+        "cache_hit_tokens": 20, "cache_miss_tokens": 80, "cache_hit_rate": 20.0
+      }
+    },
+    "latency_p50_ms": 900, "latency_p95_ms": 1800, "latency_avg_ms": 900,
+    "rpm": 1.5, "tokens_total": 150,
+    "cache_hit_tokens": 20, "cache_miss_tokens": 80, "cache_hit_rate": 20.0,
+    "unmetered": 0
+  },
+  "events": [
+    {
+      "id": "ev_1", "time": "2026-12-18T10:00:00+08:00",
+      "method": "POST", "path": "/v1/chat/completions", "protocol": "chat",
+      "model": "raccoon-090dd3", "uid": "u_1", "account": "小号一号",
+      "status": 200, "duration_ms": 900, "ttfb_ms": 120,
+      "prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+      "cache_hit_tokens": 0, "cache_miss_tokens": 0, "usage_missing": false,
+      "stream": true, "attempts": 1, "client_ip": "1.2.3.4", "egress_ip": "5.6.7.8"
+    }
+  ]
+}

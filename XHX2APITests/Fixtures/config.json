@@ -1,0 +1,10 @@
+{
+  "path": "./config.json",
+  "config": {
+    "listen": "0.0.0.0:7867",
+    "api_key": "k_test",
+    "default_model": "raccoon-090dd3",
+    "pool": {"max_in_flight": 10},
+    "models": {"redirect": {"gpt-4o": "raccoon-090dd3"}}
+  }
+}

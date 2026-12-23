@@ -1,0 +1,33 @@
+{
+  "accounts": [
+    {
+      "uid": "u_1",
+      "nickname": "小号一号",
+      "audit": {
+        "uid": "u_1", "remain": 1234, "daily": 300, "reward": 100, "topup": 0, "expire": 0,
+        "sources": [
+          {"key": "daily", "name": "每日积分", "points": 300, "count": 1, "last_at": "2026-12-18T00:00:00+08:00", "claimed": true}
+        ],
+        "daily_claim": {"enabled": true, "status": "claimed", "points": 300},
+        "tasks": {
+          "new_user_tasks": [
+            {"key": "register_pack", "name": "新人礼包", "status": "done", "status_label": "已到账", "points": 1500}
+          ],
+          "invitee_tasks": [],
+          "invite": {
+            "invite_code": "ABC123", "register_reward_points": 3000, "granted_points": 1500,
+            "registered_invitee_count": 1, "remaining_reward_invitees": 19,
+            "marketing_text": "邀好友赢积分"
+          }
+        },
+        "spent_7d": 120,
+        "spent_today": 30,
+        "burn_per_day": 17.1,
+        "days_left": 72.2,
+        "next_daily_at": "2026-12-19T00:00:00+08:00",
+        "note": "今天 300 已领取"
+      }
+    },
+    {"uid": "u_2", "nickname": "", "error": "上游超时"}
+  ]
+}

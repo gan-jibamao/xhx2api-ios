@@ -1,0 +1,27 @@
+{
+  "models": [
+    {
+      "id": "raccoon-090dd3", "name": "Raccoon 默认", "category": "chat",
+      "context_length": 131072, "max_output_tokens": 8192,
+      "reasoning": false, "vision": false,
+      "credits": "x1", "billing_status": "normal", "free_note": "", "base_credits": "",
+      "visible": true, "unlisted": false, "hidden": false, "default": true,
+      "aliases": ["gpt-4o", "claude-sonnet-4-20250514"],
+      "recent_ms": 1200, "recent_failures": 0
+    },
+    {
+      "id": "raccoon-vl-1", "name": "视觉", "category": "chat",
+      "context_length": 65536, "max_output_tokens": 4096,
+      "reasoning": false, "vision": true,
+      "credits": "x0", "billing_status": "limited_free", "free_note": "限时免费", "base_credits": "x2",
+      "visible": false, "unlisted": true, "hidden": false, "default": false,
+      "aliases": [],
+      "recent_ms": 0, "recent_failures": 2
+    }
+  ],
+  "refreshed_at": "2026-12-18T10:00:00+08:00",
+  "count": 2,
+  "default_model": "raccoon-090dd3",
+  "orphans": [{"alias": "gpt-5", "target": "raccoon-chat-ml-5-5"}],
+  "image_models": ["raccoon-image-gen"]
+}

@@ -1,0 +1,63 @@
+name: XHX2API
+options:
+  bundleIdPrefix: org.example
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+targets:
+  XHX2API:
+    type: application
+    platform: iOS
+    sources:
+      - path: XHX2API
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.xhx2api
+        PRODUCT_NAME: XHX2API
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: XHX2API
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+
+  XHX2APITests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: XHX2APITests
+        excludes:
+          - Fixtures
+      - path: XHX2APITests/Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: XHX2API
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.xhx2api.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  XHX2API:
+    build:
+      targets:
+        XHX2API: all
+        XHX2APITests: [test]
+    test:
+      targets:
+        - XHX2APITests
+      gatherCoverageData: true
