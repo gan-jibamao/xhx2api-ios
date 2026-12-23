@@ -38,7 +38,7 @@ XHX2APITests/    模型解码（真实响应脱敏夹具）+ APIClient + 格式�
 
 - **网络**：`APIClient` 是唯一出口，统一拼 `/panel/api/*`、注入 `Authorization: Bearer <api_key>`、把 401 映射为「密钥失效」。
 - **超时**：逐接口照抄面板前端的 timeoutMs 表——单号签到 200s、冬季打卡 1300s、批量 300s、积分体检 60s、补领 90s、自动授权 200s、默认 8–15s。
-- **配置**：`config` 用不做 snake→camel 转换的 plain decoder 解码，键名原样保留后回写（否则 `api_key` 会变成 `apiKey` 存坏配置）。
+- **配置**：`config` 的 `JSONValue` 键名原样保留后回写（实测 `JSONValue` 走字典解码，不受 keyDecodingStrategy 影响；`getPlain` 只是双保险）。
 - **状态**：`@Observable` + 通用 `Loader`，统一 `isLoading / error / value` 三态；取消不视为错误。
 - **凭据**：`api_key` 存 Keychain，服务器地址存 UserDefaults；不落日志、不上报。
 
@@ -83,7 +83,7 @@ xcodebuild test -project XHX2API.xcodeproj -scheme XHX2API \
 
 ## 测试
 
-- `ModelDecodingTests`：7 份真实响应脱敏夹具（overview / models / usage / errors / requests / config / points）逐字段解码；含一条反向用例证明 snake 解码器会破坏 config 键名。
+- `ModelDecodingTests`：7 份真实响应脱敏夹具（overview / models / usage / errors / requests / config / points）逐字段解码；含用例验证 `JSONValue` 键名不受 snake 策略影响。
 - `APIClientTests`：Authorization 头、路径编码、401 映射、错误体透传、逐接口超时（checkin 200s / winter 1300s）、plain config 解码、`mode=replace`。
 - `FormatterTests`：时间解析（纳秒截断）、token 格式化、倒计时、筛选匹配。
 

@@ -131,15 +131,16 @@ final class ModelDecodingTests: XCTestCase {
         XCTAssertEqual(config["models"]?.objectValue?["redirect"]?.objectValue?["gpt-4o"]?.stringValue, "raccoon-090dd3")
     }
 
-    func testSnakeDecoderWouldBreakConfigKeys() throws {
-        // 反向验证：带 snake 策略的解码器会把 api_key 转成 apiKey，这就是 config 必须走 getPlain 的原因
+    func testJSONValueKeysIgnoreSnakeStrategy() throws {
+        // 实测：JSONValue 走 singleValueContainer 的字典解码，不受 keyDecodingStrategy 影响。
+        // 也就是说 config 用共享 decoder 也不会把 api_key 转成 apiKey（实测 CI 第 1 轮）
         let data = try Fixture.data("config")
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let envelope = try decoder.decode(ConfigEnvelope.self, from: data)
         let config = try XCTUnwrap(envelope.config.objectValue)
-        XCTAssertNil(config["api_key"])
-        XCTAssertNotNil(config["apiKey"])
+        XCTAssertEqual(config["api_key"]?.stringValue, "k_test")
+        XCTAssertNil(config["apiKey"])
     }
 
     func testPointsDecodes() throws {
@@ -150,7 +151,7 @@ final class ModelDecodingTests: XCTestCase {
         let audit = try XCTUnwrap(row.audit)
         XCTAssertEqual(audit.remain, 1234)
         XCTAssertEqual(audit.dailyClaim?.status, "claimed")
-        XCTAssertEqual(audit.spent7d, 120)
+        XCTAssertEqual(audit.spent7D, 120)
         XCTAssertEqual(audit.daysLeft, 72.2, accuracy: 0.001)
         XCTAssertEqual(audit.tasks?.newUserList.first?.key, "register_pack")
         XCTAssertEqual(audit.tasks?.invite?.inviteCode, "ABC123")

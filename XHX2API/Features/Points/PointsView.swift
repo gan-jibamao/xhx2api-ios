@@ -157,7 +157,7 @@ struct PointsView: View {
         HStack(spacing: Metrics.s) {
             StatTile(title: "余额", value: Fmt.credits(audit.remain), tint: Accent.primary)
             StatTile(title: "今日消耗", value: Fmt.credits(audit.spentToday))
-            StatTile(title: "近 7 天", value: Fmt.credits(audit.spent7d))
+            StatTile(title: "近 7 天", value: Fmt.credits(audit.spent7D))
         }
 
         if !audit.note.isEmpty {

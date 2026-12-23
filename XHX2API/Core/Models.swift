@@ -535,7 +535,7 @@ struct PointAudit: Codable, Sendable {
     let dailyClaim: DailyClaimState?
     let tasks: TaskBoard?
     let tasksError: String?
-    let spent7d: Int64
+    let spent7D: Int64
     let spentToday: Int64
     let burnPerDay: Double
     let daysLeft: Double

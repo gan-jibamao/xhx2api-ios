@@ -12,7 +12,7 @@ final class FormatterTests: XCTestCase {
 
     func testParseHandlesNanosecondsAndSpaceFormat() throws {
         let iso = try XCTUnwrap(Fmt.parse("2026-12-18T03:12:12.930859243+08:00"))
-        XCTAssertEqual(iso.timeIntervalSince1970, 1766008332.93, accuracy: 0.01)
+        XCTAssertEqual(iso.timeIntervalSince1970, 1797534732.93, accuracy: 0.01)
         XCTAssertNotNil(Fmt.parse("2026-12-18 10:00:00"))
         XCTAssertNotNil(Fmt.parse("2026-12-18"))
         XCTAssertNil(Fmt.parse(""))
