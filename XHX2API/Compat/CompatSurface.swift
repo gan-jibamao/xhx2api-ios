@@ -162,3 +162,10 @@ extension GCContentUnavailableView where A == EmptyView {
         self.init(label: label, description: description, actions: { EmptyView() })
     }
 }
+
+extension GCContentUnavailableView where D == EmptyView, A == EmptyView {
+    /// 只有标题的版本（`ContentUnavailableView { Label(...) }` 的单闭包写法）。
+    init(@ViewBuilder label: () -> L) {
+        self.init(label: label, description: { EmptyView() }, actions: { EmptyView() })
+    }
+}
