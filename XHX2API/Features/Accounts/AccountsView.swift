@@ -2,13 +2,12 @@ import SwiftUI
 
 /// 账号池 Tab：统计条 + 批量操作 + 调度器结果 + 账号列表。
 struct AccountsView: View {
-    @Environment(SessionStore.self) private var session
+    @EnvironmentObject private var session: SessionStore
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = AccountsModel()
+    @StateObject private var model = AccountsModel()
     @State private var path = NavigationPath()
 
     var body: some View {
-        @Bindable var model = model
 
         NavigationStack(path: $path) {
             ScrollView {
@@ -63,7 +62,7 @@ struct AccountsView: View {
                 AccountDetailView(account: account)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     NavigationLink {
                         AddAccountView()
                     } label: {
@@ -71,10 +70,10 @@ struct AccountsView: View {
                     }
                     .labelStyle(.iconOnly)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     filterMenu
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await model.load(using: session.client(), force: true) }
                     } label: {
@@ -94,7 +93,7 @@ struct AccountsView: View {
             .onAppear {
                 Task { await model.refreshIfStale(after: 3, using: session.client()) }
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
                 Task { await model.refreshIfStale(after: 3, using: session.client()) }
             }
@@ -211,7 +210,7 @@ struct AccountsView: View {
     private var accountList: some View {
         let list = model.filtered
         if list.isEmpty && model.overview != nil {
-            ContentUnavailableView {
+            GCContentUnavailableView {
                 Label(model.emptyTitle, systemImage: "person.2.slash")
             } description: {
                 Text(model.emptyMessage)

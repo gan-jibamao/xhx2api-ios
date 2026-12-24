@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 账号详情：快照 + 单号操作 + 密码/优先级 + 积分流水。
 struct AccountDetailView: View {
-    @Environment(SessionStore.self) private var session
+    @EnvironmentObject private var session: SessionStore
 
     private let account: Account
     @State private var current: Account
@@ -41,7 +41,7 @@ struct AccountDetailView: View {
         .navigationTitle(current.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     Task {
                         await reload()
@@ -300,7 +300,7 @@ struct AccountDetailView: View {
                     Task { await savePriority() }
                 }
                 .font(.footnote)
-                .buttonStyle(.glass)
+                .buttonStyle(.gcGlass)
             }
             HStack(spacing: Metrics.s) {
                 SecureField("新登录密码", text: $password)
@@ -311,7 +311,7 @@ struct AccountDetailView: View {
                     Task { await setPassword() }
                 }
                 .font(.footnote)
-                .buttonStyle(.glass)
+                .buttonStyle(.gcGlass)
                 .disabled(password.isEmpty)
             }
             Text("优先级只对 pool.strategy = priority 生效；设密码后可用手机号+密码重登续期。")

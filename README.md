@@ -73,7 +73,9 @@ xcodebuild test -project XHX2API.xcodeproj -scheme XHX2API \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
 ```
 
-需要 macOS + Xcode 26（iOS 26 SDK）。部署目标 iOS 26.0，Swift 6。
+需要 macOS + Xcode 26（iOS 26 SDK）。**部署目标 iOS 16.0，Swift 5**（真机 iPhone 14 Pro / iOS 16.2）。
+
+iOS 26 专属 API 全部走 `XHX2API/Compat/`：`glassSurface`（iOS 26 用 Liquid Glass，16–25 用扁平卡片 + 发丝描边）、`gcGlass` / `gcGlassProminent` 按钮、`GCContentUnavailableView`、`gcSymbolEffect` / `gcNumericText` / `gcSensoryFeedback`；状态类用 `ObservableObject` + `@Published` + `@StateObject` / `@EnvironmentObject`（不用 iOS 17 的 Observation 宏）。CI 编译后门禁校验 `minos 16.0` 且不得强链 `libswiftObservation`。
 
 ## CI 与分发
 

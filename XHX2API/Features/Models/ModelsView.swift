@@ -1,5 +1,5 @@
 import SwiftUI
-import Observation
+import Combine
 
 struct RedirectRow: Identifiable, Equatable {
     let id: UUID
@@ -14,17 +14,23 @@ struct RedirectRow: Identifiable, Equatable {
 }
 
 @MainActor
-@Observable
-final class ModelsModel {
+final class ModelsModel: ObservableObject {
     private let loader = Loader<ModelsResponse>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var toast: Toast?
-    var filter = ""
-    var redirectRows: [RedirectRow] = []
-    private(set) var refreshing = false
-    private(set) var savingRedirects = false
-    private(set) var redirectsLoaded = false
+    @Published var toast: Toast?
+    @Published var filter = ""
+    @Published var redirectRows: [RedirectRow] = []
+    @Published private(set) var refreshing = false
+    @Published private(set) var savingRedirects = false
+    @Published private(set) var redirectsLoaded = false
     private var originalRedirects: [String: String] = [:]
+
+    init() {
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var response: ModelsResponse? { loader.value }
     var models: [ModelInfo] { loader.value?.modelList ?? [] }
@@ -124,11 +130,10 @@ final class ModelsModel {
 
 /// 模型 Tab：目录 + 刷新 + 模型重定向编辑器。
 struct ModelsView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = ModelsModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = ModelsModel()
 
     var body: some View {
-        @Bindable var model = model
 
         NavigationStack {
             ScrollView {
@@ -162,7 +167,7 @@ struct ModelsView: View {
             .searchable(text: $model.filter, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索模型 id / 名称 / 别名")
             .refreshable { await model.load(force: true, using: session.client()) }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await model.refresh(using: session.client()) }
                     } label: {
@@ -215,7 +220,6 @@ struct ModelsView: View {
     // MARK: 重定向
 
     private var redirectEditor: some View {
-        @Bindable var model = model
         return VStack(alignment: .leading, spacing: Metrics.s) {
             HStack {
                 SectionHeader(title: "模型重定向", subtitle: "请求名 → 上游 id")
@@ -274,7 +278,7 @@ struct ModelsView: View {
                             .font(.footnote.weight(.medium))
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.gcGlassProminent)
                 .disabled(model.savingRedirects || !model.redirectsChanged())
             }
         }
@@ -288,7 +292,7 @@ struct ModelsView: View {
     private var catalogList: some View {
         let list = model.filtered
         if list.isEmpty && model.response != nil {
-            ContentUnavailableView {
+            GCContentUnavailableView {
                 Label("没有匹配的模型", systemImage: "square.stack.3d.up.slash")
             } description: {
                 Text("换个关键词，或清空搜索。")

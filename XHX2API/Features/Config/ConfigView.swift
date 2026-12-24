@@ -1,17 +1,23 @@
 import SwiftUI
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class ConfigModel {
+final class ConfigModel: ObservableObject {
     private let loader = Loader<ConfigEnvelope>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var text = ""
-    private(set) var originalText = ""
-    var toast: Toast?
-    var replaceMode = false
-    private(set) var saving = false
-    private(set) var restartKeys: [String] = []
+    @Published var text = ""
+    @Published private(set) var originalText = ""
+    @Published var toast: Toast?
+    @Published var replaceMode = false
+    @Published private(set) var saving = false
+    @Published private(set) var restartKeys: [String] = []
+
+    init() {
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var envelope: ConfigEnvelope? { loader.value }
     var path: String { loader.value?.path ?? "—" }
@@ -66,11 +72,10 @@ final class ConfigModel {
 
 /// 配置页：整份 config.json 的 JSON 编辑 + 合并/替换保存。
 struct ConfigView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = ConfigModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = ConfigModel()
 
     var body: some View {
-        @Bindable var model = model
 
         Form {
             if let error = model.error {

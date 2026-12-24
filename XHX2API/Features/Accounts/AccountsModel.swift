@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// 面板的批量任务（app.js:972-976）。
 enum BatchAction: String, CaseIterable, Identifiable {
@@ -88,16 +88,23 @@ enum AccountFilter: String, CaseIterable, Identifiable {
 
 /// 账号池的数据、筛选与单号操作。
 @MainActor
-@Observable
-final class AccountsModel {
+final class AccountsModel: ObservableObject {
     private let loader = Loader<OverviewResponse>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var query = ""
-    var filter: AccountFilter = .all
-    var toast: Toast?
-    private(set) var busyUIDs: Set<String> = []
-    private(set) var runningBatch: BatchAction?
-    private(set) var isReloading = false
+    @Published var query = ""
+    @Published var filter: AccountFilter = .all
+    @Published var toast: Toast?
+    @Published private(set) var busyUIDs: Set<String> = []
+    @Published private(set) var runningBatch: BatchAction?
+    @Published private(set) var isReloading = false
+
+    init() {
+        // Loader 变更需要中继，否则列表数据回来时界面不刷新。
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var overview: OverviewResponse? { loader.value }
     var accounts: [Account] { loader.value?.accountList ?? [] }

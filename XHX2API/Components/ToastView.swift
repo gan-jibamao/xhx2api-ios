@@ -20,7 +20,7 @@ struct ToastOverlay: ViewModifier {
                         .lineLimit(3)
                         .padding(.horizontal, Metrics.m)
                         .padding(.vertical, Metrics.s + 2)
-                        .glassEffect(.regular.interactive(), in: .capsule)
+                        .glassSurface(cornerRadius: 0, tint: nil, interactive: true, shape: .capsule)
                         .padding(.top, Metrics.s)
                         .transition(AnyTransition.move(edge: .top).combined(with: .opacity))
                         .task(id: toast.id) {
@@ -30,7 +30,7 @@ struct ToastOverlay: ViewModifier {
                 }
             }
             .animation(Animation.snappy, value: toast?.id)
-            .sensoryFeedback(.success, trigger: toast?.id)
+            .gcSensoryFeedback(.success, trigger: toast?.id)
     }
 
     private func icon(for kind: Toast.Kind) -> String {

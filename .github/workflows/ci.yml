@@ -90,6 +90,18 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             | tee /tmp/build.log | tail -40
 
+      - name: 产物门禁（iOS 16 兼容）
+        run: |
+          set -euo pipefail
+          APP=$(find .build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          BIN="$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          vtool -show-build "$BIN" | tee /tmp/vtool.txt
+          grep -q 'minos 16.0' /tmp/vtool.txt || { echo '::error::minos 不是 16.0'; exit 1; }
+          if otool -L "$BIN" | grep -q 'libswiftObservation'; then
+            echo '::error::强链接 libswiftObservation（iOS 17+ 才有）'; exit 1
+          fi
+          echo 'gate ok'
+
       - name: 打包 IPA
         run: |
           set -euo pipefail

@@ -1,14 +1,20 @@
 import SwiftUI
-import Observation
+import Combine
 
 /// 用量页的数据与重置操作。
 @MainActor
-@Observable
-final class UsageModel {
+final class UsageModel: ObservableObject {
     private let loader = Loader<UsageSnapshot>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var toast: Toast?
-    private(set) var isResetting = false
+    @Published var toast: Toast?
+    @Published private(set) var isResetting = false
+
+    init() {
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var snapshot: UsageSnapshot? { loader.value }
     var error: String? { loader.error }
@@ -36,9 +42,9 @@ final class UsageModel {
 
 /// 用量 Tab：KPI + 按账号 / 按日 / 按模型明细。
 struct UsageView: View {
-    @Environment(SessionStore.self) private var session
+    @EnvironmentObject private var session: SessionStore
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = UsageModel()
+    @StateObject private var model = UsageModel()
     @State private var confirmReset = false
 
     var body: some View {
@@ -70,7 +76,7 @@ struct UsageView: View {
             .navigationTitle("用量")
             .refreshable { await model.load(force: true, using: session.client()) }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         confirmReset = true
                     } label: {
@@ -98,7 +104,7 @@ struct UsageView: View {
                     await model.load(using: session.client())
                 }
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
                 Task { await model.load(using: session.client()) }
             }

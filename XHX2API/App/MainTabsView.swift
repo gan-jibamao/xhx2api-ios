@@ -4,28 +4,28 @@ enum AppTab: Hashable {
     case accounts, usage, points, models, more
 }
 
+/// iOS 16 兼容：用 `.tabItem` + `.tag`（iOS 18 的 `Tab(...)` 构造器不可用）。
 struct MainTabsView: View {
     @State private var selection: AppTab = .accounts
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("账号池", systemImage: "person.2.fill", value: AppTab.accounts) {
-                AccountsView()
-            }
-            Tab("用量", systemImage: "chart.bar.xaxis", value: AppTab.usage) {
-                UsageView()
-            }
-            Tab("积分", systemImage: "sparkles", value: AppTab.points) {
-                PointsView()
-            }
-            Tab("模型", systemImage: "square.stack.3d.up", value: AppTab.models) {
-                ModelsView()
-            }
-            Tab("更多", systemImage: "ellipsis", value: AppTab.more) {
-                MoreView()
-            }
+            AccountsView()
+                .tabItem { Label("账号池", systemImage: "person.2.fill") }
+                .tag(AppTab.accounts)
+            UsageView()
+                .tabItem { Label("用量", systemImage: "chart.bar.xaxis") }
+                .tag(AppTab.usage)
+            PointsView()
+                .tabItem { Label("积分", systemImage: "sparkles") }
+                .tag(AppTab.points)
+            ModelsView()
+                .tabItem { Label("模型", systemImage: "square.stack.3d.up") }
+                .tag(AppTab.models)
+            MoreView()
+                .tabItem { Label("更多", systemImage: "ellipsis") }
+                .tag(AppTab.more)
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
         .tint(Accent.primary)
     }
 }

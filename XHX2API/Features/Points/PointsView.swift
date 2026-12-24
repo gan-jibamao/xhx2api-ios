@@ -1,13 +1,19 @@
 import SwiftUI
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class PointsModel {
+final class PointsModel: ObservableObject {
     private let loader = Loader<PointsResponse>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var toast: Toast?
-    private(set) var claiming: Set<String> = []
+    @Published var toast: Toast?
+    @Published private(set) var claiming: Set<String> = []
+
+    init() {
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var response: PointsResponse? { loader.value }
     var rows: [PointsRow] { loader.value?.rows ?? [] }
@@ -37,11 +43,10 @@ final class PointsModel {
 
 /// 积分 Tab：逐号积分体检 + 任务面板 + 补领。
 struct PointsView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = PointsModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = PointsModel()
 
     var body: some View {
-        @Bindable var model = model
 
         NavigationStack {
             ScrollView {
@@ -57,7 +62,7 @@ struct PointsView: View {
                     if model.response == nil && model.isLoading {
                         LoadingSkeleton(rows: 3)
                     } else if model.rows.isEmpty && model.response != nil {
-                        ContentUnavailableView {
+                        GCContentUnavailableView {
                             Label("还没有账号", systemImage: "sparkles")
                         } description: {
                             Text("先在账号池里导入账号，再回来看积分体检。")
@@ -76,7 +81,7 @@ struct PointsView: View {
             .navigationTitle("积分")
             .refreshable { await model.load(force: true, using: session.client()) }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await model.load(force: true, using: session.client()) }
                     } label: {
@@ -134,7 +139,7 @@ struct PointsView: View {
                             .font(.footnote.weight(.medium))
                     }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.gcGlass)
                 .disabled(model.claiming.contains(row.uid))
             }
 

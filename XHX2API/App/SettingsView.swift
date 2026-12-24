@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 设置：改服务器地址与密钥、测试连接、退出登录。
 struct SettingsView: View {
-    @Environment(SessionStore.self) private var session
+    @EnvironmentObject private var session: SessionStore
     @State private var address = ""
     @State private var key = ""
     @State private var testing = false

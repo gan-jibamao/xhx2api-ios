@@ -1,35 +1,34 @@
 import SwiftUI
 import UIKit
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class AddAccountModel {
-    var toast: Toast?
+final class AddAccountModel: ObservableObject {
+    @Published var toast: Toast?
 
     // 粘贴导入
-    var content = ""
-    private(set) var importing = false
+    @Published var content = ""
+    @Published private(set) var importing = false
 
     // 扫码
-    private(set) var qrID: String?
-    private(set) var qrImage: Data?
-    private(set) var qrStatus = ""
-    private(set) var qrDone = false
-    private(set) var startingQR = false
+    @Published private(set) var qrID: String?
+    @Published private(set) var qrImage: Data?
+    @Published private(set) var qrStatus = ""
+    @Published private(set) var qrDone = false
+    @Published private(set) var startingQR = false
     private var qrTask: Task<Void, Never>?
 
     // 手机号密码
-    var phone = ""
-    var password = ""
-    private(set) var loggingIn = false
-    private(set) var autoAuthorizing = false
+    @Published var phone = ""
+    @Published var password = ""
+    @Published private(set) var loggingIn = false
+    @Published private(set) var autoAuthorizing = false
 
     // 客户端目录
-    private(set) var scan: ScanResponse?
-    private(set) var scanning = false
-    var selectedPaths: Set<String> = []
-    private(set) var importingScan = false
+    @Published private(set) var scan: ScanResponse?
+    @Published private(set) var scanning = false
+    @Published var selectedPaths: Set<String> = []
+    @Published private(set) var importingScan = false
 
     func importContent(using client: APIClient?) async {
         guard let client else { return }
@@ -193,11 +192,10 @@ final class AddAccountModel {
 
 /// 添加账号：粘贴凭证 / 扫码 / 手机号密码 / 客户端目录扫描。
 struct AddAccountView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = AddAccountModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = AddAccountModel()
 
     var body: some View {
-        @Bindable var model = model
 
         Form {
             pasteSection
@@ -220,7 +218,6 @@ struct AddAccountView: View {
     // MARK: 粘贴
 
     private var pasteSection: some View {
-        @Bindable var model = model
         return Section {
             TextEditor(text: $model.content)
                 .font(.system(.footnote, design: .monospaced))

@@ -1,10 +1,16 @@
 import SwiftUI
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class ErrorsModel {
+final class ErrorsModel: ObservableObject {
     private let loader = Loader<ErrorSnapshot>()
+    private var cancellables: Set<AnyCancellable> = []
+
+    init() {
+        loader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var snapshot: ErrorSnapshot? { loader.value }
     var error: String? { loader.error }
@@ -18,8 +24,8 @@ final class ErrorsModel {
 
 /// 错误分布：失败总数 / 模板数 / 类型占比 / 高频错误模板。
 struct ErrorsView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = ErrorsModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = ErrorsModel()
 
     var body: some View {
         ScrollView {

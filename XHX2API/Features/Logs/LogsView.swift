@@ -1,5 +1,5 @@
 import SwiftUI
-import Observation
+import Combine
 
 enum LogChannel: String, CaseIterable, Identifiable {
     case requests = "请求记录"
@@ -9,16 +9,25 @@ enum LogChannel: String, CaseIterable, Identifiable {
 }
 
 @MainActor
-@Observable
-final class LogsModel {
+final class LogsModel: ObservableObject {
     private let requestsLoader = Loader<RequestsResponse>()
     private let logsLoader = Loader<LogsResponse>()
+    private var cancellables: Set<AnyCancellable> = []
 
-    var channel: LogChannel = .requests
-    var query = ""
-    var onlyFailures = false
-    private(set) var isLoadingRequests = false
-    private(set) var isLoadingLogs = false
+    @Published var channel: LogChannel = .requests
+    @Published var query = ""
+    @Published var onlyFailures = false
+    @Published private(set) var isLoadingRequests = false
+    @Published private(set) var isLoadingLogs = false
+
+    init() {
+        requestsLoader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        logsLoader.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+    }
 
     var requests: RequestsResponse? { requestsLoader.value }
     var metrics: RequestMetrics? { requestsLoader.value?.metrics }
@@ -64,11 +73,10 @@ final class LogsModel {
 
 /// 运行日志页：请求记录（指标 + 事件）与进程日志两个通道。
 struct LogsView: View {
-    @Environment(SessionStore.self) private var session
-    @State private var model = LogsModel()
+    @EnvironmentObject private var session: SessionStore
+    @StateObject private var model = LogsModel()
 
     var body: some View {
-        @Bindable var model = model
 
         VStack(spacing: 0) {
             Picker("通道", selection: $model.channel) {
@@ -89,7 +97,7 @@ struct LogsView: View {
         .navigationTitle("运行日志")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     Task { await reloadAll(force: true) }
                 } label: {
@@ -115,7 +123,6 @@ struct LogsView: View {
 
     @ViewBuilder
     private var requestsView: some View {
-        @Bindable var model = model
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Metrics.m) {
@@ -135,7 +142,7 @@ struct LogsView: View {
 
                 let events = model.filteredEvents
                 if events.isEmpty {
-                    ContentUnavailableView {
+                    GCContentUnavailableView {
                         Label("没有请求记录", systemImage: "text.alignleft")
                     } description: {
                         Text("有请求经过网关后，这里会出现记录。")
@@ -240,7 +247,7 @@ struct LogsView: View {
                     }
                 }
                 if model.lines.isEmpty {
-                    ContentUnavailableView {
+                    GCContentUnavailableView {
                         Label("暂无日志", systemImage: "text.alignleft")
                     }
                 } else {
