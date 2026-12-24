@@ -1,0 +1,10 @@
+Package: com.gan.xhx2api
+Name: XHX2API
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: xhx2api 面板原生 iOS 客户端：账号池 / 用量 / 积分 / 模型 / 配置 / 日志（iOS 16+）
+Maintainer: 几把毛
+Author: 几把毛
+Section: Applications
+Priority: optional
+Depends: firmware (>= 16.0)

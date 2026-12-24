@@ -128,3 +128,46 @@ jobs:
           path: /tmp/build.log
           if-no-files-found: ignore
           retention-days: 7
+
+  deb:
+    name: 打包 deb
+    needs: ipa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载 IPA 产物
+        uses: actions/download-artifact@v4
+        with:
+          name: XHX2API-unsigned-ipa
+          path: dist
+
+      - name: 组装 deb
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import plistlib,zipfile; z=zipfile.ZipFile('dist/XHX2API-unsigned.ipa'); print(plistlib.load(z.open('Payload/XHX2API.app/Info.plist'))['CFBundleShortVersionString'])")
+          echo "version=$VERSION"
+          rm -rf pkg unzipped out && mkdir -p pkg/DEBIAN pkg/Applications out
+          unzip -q dist/XHX2API-unsigned.ipa -d unzipped
+          cp -R unzipped/Payload/XHX2API.app pkg/Applications/
+          sed "s/__VERSION__/$VERSION/" deb/DEBIAN/control.in > pkg/DEBIAN/control
+          install -m 0755 deb/DEBIAN/postinst pkg/DEBIAN/postinst
+          install -m 0755 deb/DEBIAN/prerm pkg/DEBIAN/prerm
+          DEB="out/com.gan.xhx2api_${VERSION}_iphoneos-arm64.deb"
+          dpkg-deb --root-owner-group -Zgzip -b pkg "$DEB"
+          echo "--- control ---"
+          dpkg-deb -I "$DEB"
+          echo "--- 内容 ---"
+          dpkg-deb -c "$DEB" | head -12
+          echo "--- 大小 / sha256 ---"
+          ls -l "$DEB"
+          sha256sum "$DEB"
+
+      - name: 上传 deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: XHX2API-deb
+          path: out/*.deb
+          retention-days: 14
+          if-no-files-found: error

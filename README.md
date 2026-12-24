@@ -79,8 +79,9 @@ iOS 26 专属 API 全部走 `XHX2API/Compat/`：`glassSurface`（iOS 26 用 Liqu
 
 ## CI 与分发
 
-- 每次推送触发两条流水线：模拟器单元测试、无签名 IPA 构建。
-- 产物在 Actions 页面的 `XHX2API-unsigned-ipa` artifact 中，重签后安装。
+- 每次推送触发三条流水线：模拟器单元测试 → 无签名 IPA（iOS 16 门禁）→ deb 打包（ubuntu runner，`dpkg-deb`）。
+- 产物在 Actions 页面：`XHX2API-unsigned-ipa`（重签后安装）与 `XHX2API-deb`（越狱机 Sileo/Filza 直接装）。
+- deb 模板在 `deb/DEBIAN/`：`control.in`（`__VERSION__` 由 CI 从 IPA 的 Info.plist 填）、`postinst`（`ldid -S` 补 ad-hoc 签名 + `uicache -a`）、`prerm`（`uicache -a`）。
 - Bundle ID：`org.example.xhx2api`。
 
 ## 测试

@@ -1,0 +1,9 @@
+#!/bin/bash
+# 包内二进制是未签名构建：越狱环境需要 ldid -S 做 ad-hoc 签名才能启动。
+BIN="/Applications/XHX2API.app/XHX2API"
+if [ -f "$BIN" ]; then
+  chmod 755 "$BIN" 2>/dev/null
+  /usr/bin/ldid -S "$BIN" 2>/dev/null || /var/jb/usr/bin/ldid -S "$BIN" 2>/dev/null || true
+fi
+/usr/bin/uicache -a 2>/dev/null || /var/jb/usr/bin/uicache -a 2>/dev/null || uicache -a 2>/dev/null || true
+exit 0
