@@ -509,6 +509,13 @@ struct TaskBoard: Codable, Sendable {
     let invitee: [TaskState]?
     let invite: InviteInfo?
 
+    // JSON 键是 new_user_tasks / invitee_tasks（Go struct 字段名）；snake→camel 后是 newUserTasks
+    enum CodingKeys: String, CodingKey {
+        case newUser = "newUserTasks"
+        case invitee = "inviteeTasks"
+        case invite
+    }
+
     var newUserList: [TaskState] { newUser ?? [] }
     var inviteeList: [TaskState] { invitee ?? [] }
 }
